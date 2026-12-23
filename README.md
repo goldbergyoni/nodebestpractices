@@ -186,6 +186,7 @@ Read in a different language: [![CN](./assets/flags/CN.png)**CN**](./README.chin
 &emsp;&emsp;[6.25. Avoid publishing secrets to the npm registry](#-625-avoid-publishing-secrets-to-the-npm-registry)</br>
 &emsp;&emsp;[6.26. 6.26 Inspect for outdated packages](#-626-inspect-for-outdated-packages)</br>
 &emsp;&emsp;[6.27. Import built-in modules using the 'node:' protocol `#new`](#-627-import-built-in-modules-using-the-node-protocol)</br>
+&emsp;&emsp;[6.28. Don't let install-time lifecycle scripts run untrusted code `#new`](#-628-dont-let-install-time-lifecycle-scripts-run-untrusted-code)</br>
 
 </details>
 
@@ -1386,6 +1387,20 @@ import { createServer } from "node:http";
 This style ensures that there is no ambiguity with global npm packages and makes it clear for the reader that the code refers to a well-trusted official module. This style can be enforced with the eslint rule ['prefer-node-protocol'](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/prefer-node-protocol.md)
 
 **Otherwise:** Using the import syntax without 'node:' prefix opens the door for [typosquatting attacks](https://en.wikipedia.org/wiki/Typosquatting) where one could mistakenly mistype a module name (e.g., 'event' instead of 'events) and get a malicious package that was built only to trick users into installing them
+
+<br/><br/>
+
+## ![✔] 6.28. Don't let install-time lifecycle scripts run untrusted code
+
+### `🌟 #new`
+
+<a href="https://owasp.org/Top10/A08_2021-Software_and_Data_Integrity_Failures/" target="_blank"><img src="https://img.shields.io/badge/%E2%9C%94%20OWASP%20Threats%20-%20A08:2021%20Software%20and%20Data%20Integrity%20Failures-green.svg" alt=""/></a>
+
+**TL;DR:** `npm install` runs the `preinstall`, `install`, `postinstall` and (for git dependencies) `prepare` scripts of every package in the tree, with your user's permissions, before any of your code or tests run. In CI and on developer machines, install with `--ignore-scripts` (or `ignore-scripts=true` in `.npmrc`), then explicitly rebuild only the few packages that truly need a native build step. Prefer registry versions over `git+`/`github:` dependencies, and review new lifecycle scripts as part of dependency updates
+
+**Otherwise:** A single compromised or typosquatted package, anywhere in the dependency tree, gets arbitrary code execution at install time, enough to steal npm tokens, cloud credentials and SSH keys from the CI runner or the developer laptop, even if the package is never `require`d
+
+🔗 [**Read More: Install-time lifecycle scripts**](./sections/security/installscripts.md)
 
 <br/><br/><br/>
 
